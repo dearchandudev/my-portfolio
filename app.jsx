@@ -1,6 +1,14 @@
 const { useEffect, useState } = React;
 
 const GITHUB_USERNAME = "dearchandudev";
+const EXCLUDED_REPOS = [
+  "portfolio",
+  "my-portfolio",
+  "dearchandudev",
+  "practice",
+  "tourish-project",
+  "tourish"
+];
 
 // Featured base projects (automatically matched with GitHub repos if pushed with similar names)
 const FEATURED_PROJECTS = [
@@ -187,11 +195,13 @@ function App() {
       .then((repos) => {
         if (!Array.isArray(repos)) return;
 
-        const cleanRepos = repos.filter(
-          (repo) =>
-            !repo.fork &&
-            !["portfolio", "my-portfolio", GITHUB_USERNAME.toLowerCase()].includes(repo.name.toLowerCase())
-        );
+        const cleanRepos = repos.filter((repo) => {
+          const repoName = repo.name.toLowerCase();
+          const isExcluded = EXCLUDED_REPOS.some(
+            (blocked) => repoName === blocked || repoName.includes(blocked)
+          );
+          return !repo.fork && !isExcluded;
+        });
 
         const matchedRepoIds = new Set();
 
